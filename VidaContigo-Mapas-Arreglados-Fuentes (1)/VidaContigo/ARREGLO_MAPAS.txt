@@ -1,0 +1,12 @@
+ARREGLO DEL APARTADO MAPAS
+
+Cambios realizados en el código fuente:
+- El mapa ya no queda bloqueado esperando a que exista una ubicación GPS: muestra una vista inicial y luego se centra en el GPS cuando está disponible.
+- WebView habilita JavaScript, imágenes de red y carga de recursos externos necesarios para Leaflet y las teselas.
+- Se corrige el retorno del puente JavaScript al hilo principal de Android mediante Handler/Looper.
+- Se reintenta la actualización del mapa después de terminar la carga y el primer layout del WebView.
+- Se añade una segunda CDN para Leaflet y una capa de calles alternativa si fallan las teselas satélite.
+
+IMPORTANTE:
+El archivo app-compiled/app-debug.apk incluido en el paquete es el APK anterior, no una compilación de estos cambios.
+Para generar un APK nuevo hay que compilar este proyecto con Android Studio/Gradle y Android SDK.

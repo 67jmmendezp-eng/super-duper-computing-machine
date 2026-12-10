@@ -1,0 +1,13 @@
+REPARACIÓN DEL SISTEMA DE MAPAS — VidaContigo
+
+Cambios aplicados en esta revisión:
+1. Se elimina la dependencia de Leaflet y de sus CDN externos. El recuadro usa Google Maps embebido directamente, por lo que ya no se queda vacío si falla la descarga de una librería JavaScript.
+2. Al seleccionar un resultado, el panel superior muestra la ubicación en vista aérea (satélite) y el nombre/dirección; el panel inferior solicita la panorámica de Google Street View más cercana.
+3. Se solicita el permiso de ubicación cuando el usuario pulsa Buscar cerca. Antes, la búsqueda terminaba con error si el permiso nunca se había concedido.
+4. Se elimina la URL por defecto http://10.0.2.2:8787, que solo sirve para el emulador Android y retrasaba/fallaba en móviles reales. Si no se configura un backend, se usa el servicio de búsqueda de respaldo.
+5. Se habilitan cookies de terceros para los iframes de Google Maps dentro de WebView.
+
+IMPORTANTE:
+- Este paquete contiene el CÓDIGO FUENTE corregido, no un APK recién compilado.
+- Para compilarlo hace falta Android SDK y Gradle/Android Studio.
+- La vista de Street View depende de que Google tenga una panorámica disponible para las coordenadas elegidas; si no existe, Google puede mostrar un aviso o una vista sin panorámica.

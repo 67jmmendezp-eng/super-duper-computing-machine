@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#e8f3ed; font-family:Arial,sans-serif; }
+    #app { width:100%; height:100%; display:flex; flex-direction:column; }
+    #mapPanel, #frontPanel { position:relative; flex:1; min-height:0; }
+    #mapPanel { background:#e8f3ed; }
+    #mapView, #frontView { width:100%; height:100%; border:0; display:block; background:#e8f3ed; }
+    #placeName { display:none; position:absolute; z-index:2; left:10px; right:10px; top:10px; padding:10px 12px; border-radius:12px; color:#17352c; background:rgba(255,255,255,.96); font-size:15px; font-weight:800; box-shadow:0 2px 10px #0003; }
+    #frontPanel { display:none; border-top:3px solid white; background:#dce7e2; }
+    #frontLabel { position:absolute; z-index:2; left:9px; top:8px; padding:6px 9px; border-radius:9px; background:rgba(20,40,33,.84); color:white; font-size:11px; font-weight:700; pointer-events:none; }
+    #hint { position:absolute; z-index:3; left:10px; right:10px; bottom:10px; padding:7px 10px; border-radius:9px; background:rgba(255,255,255,.92); color:#234; font-size:11px; text-align:center; }
+    #app.detail #mapPanel, #app.detail #frontPanel { flex:1; }
+    #app.detail #placeName, #app.detail #frontPanel { display:block; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="mapPanel">
+      <iframe id="mapView" title="Mapa de Google Maps" loading="eager" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div id="placeName"></div>
+      <div id="hint">Mapa interactivo · Desplázate y amplía con los controles de Google Maps</div>
+    </div>
+    <div id="frontPanel">
+      <div id="frontLabel">VISTA DE FRENTE · STREET VIEW</div>
+      <iframe id="frontView" title="Vista de frente del lugar" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const app = document.getElementById('app');
+      const mapFrame = document.getElementById('mapView');
+      const frontFrame = document.getElementById('frontView');
+      const nameBox = document.getElementById('placeName');
+      const hint = document.getElementById('hint');
+      let lastCenter = { lat: 39.0, lng: -0.3 };
+
+      function validCoord(lat, lng) {
+        return Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) &&
+          Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180;
+      }
+      function mapUrl(lat, lng, zoom, satellite, label) {
+        const q = encodeURIComponent((label ? label + ' ' : '') + lat + ',' + lng);
+        return 'https://maps.google.com/maps?q=' + q + '&ll=' + lat + ',' + lng +
+          '&z=' + zoom + '&t=' + (satellite ? 'k' : 'm') + '&output=embed';
+      }
+      function loadBase(lat, lng) {
+        if (!validCoord(lat, lng)) { lat = lastCenter.lat; lng = lastCenter.lng; }
+        lastCenter = { lat: Number(lat), lng: Number(lng) };
+        mapFrame.src = mapUrl(lastCenter.lat, lastCenter.lng, 15, false, '');
+        hint.textContent = 'Mapa interactivo · Google Maps';
+      }
+
+      window.updateMap = function(userLat, userLng, placesJson, focusLat, focusLng) {
+        if (validCoord(focusLat, focusLng)) {
+          loadBase(focusLat, focusLng);
+        } else if (validCoord(userLat, userLng)) {
+          loadBase(userLat, userLng);
+        } else if (!mapFrame.src) {
+          loadBase(lastCenter.lat, lastCenter.lng);
+        }
+      };
+
+      window.showSelectedPlace = function(name, address, lat, lng) {
+        if (!validCoord(lat, lng)) {
+          app.classList.remove('detail');
+          frontFrame.src = 'about:blank';
+          nameBox.textContent = '';
+          return;
+        }
+        const la = Number(lat), lo = Number(lng);
+        app.classList.add('detail');
+        nameBox.textContent = (name || 'Lugar seleccionado') + (address ? ' · ' + address : '');
+        // Imagen aérea del punto seleccionado con marcador de Google Maps.
+        mapFrame.src = mapUrl(la, lo, 19, true, name || '');
+        // Google Street View: Google muestra la panorámica disponible más cercana.
+        frontFrame.src = 'https://maps.google.com/maps?q=&layer=c&cbll=' +
+          encodeURIComponent(la + ',' + lo) + '&output=svembed';
+        hint.textContent = 'VISTA AÉREA · ' + (name || 'Lugar seleccionado');
+      };
+
+      loadBase(lastCenter.lat, lastCenter.lng);
+    })();
+  </script>
+</body>
+</html>
